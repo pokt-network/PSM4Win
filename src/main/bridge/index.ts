@@ -18,6 +18,7 @@ import {
   type BridgeTool,
   type ToolCallResult
 } from '@core/bridge'
+import { manifestRecordsFor, type ManifestContext } from '@core/bridge-manifest'
 import type { SignerOp, SignerRequests } from '@core/contract'
 import { APP_VERSION_PREFIX, BRIDGE_DEFAULT_PORT, CHAIN_IDS } from '@core/versions'
 import { fmtPokt } from '@core/format'
@@ -30,6 +31,7 @@ import { signer } from '../signer'
 import { performance } from '../performance'
 import { readSettings, writeSettings, type ServerEntry } from '../state/settings'
 import { readText, writeText, exists } from '../state/files'
+import { recordManifests } from '../state/manifest'
 import { dataDir } from '../paths'
 import { log } from '../state/log'
 import { createBridgeHttpServer, BRIDGE_HOST, BRIDGE_PATH } from './server'
@@ -233,8 +235,42 @@ class BridgeService {
           detail: 'The user declined, or did not answer within five minutes. Nothing was signed.'
         })
     }
+    const ctx = await this.manifestContext(tool, args, data)
     const res = await signer.run(tool.op, data as SignerRequests[SignerOp])
+    // The same record the screens write after these steps, so a service an assistant
+    // registered, staked or deployed looks no different in My services.
+    await recordManifests(
+      manifestRecordsFor(tool.op, data, res as unknown as Record<string, unknown>, ctx)
+    )
     return toolResult(res)
+  }
+
+  /** What the manifest record needs that only exists before the call, or outside it. */
+  private async manifestContext(
+    tool: BridgeTool,
+    args: Record<string, unknown>,
+    data: Record<string, unknown>
+  ): Promise<ManifestContext> {
+    const ctx: ManifestContext = { now: new Date().toISOString() }
+    if (typeof args.server === 'string') ctx.server = args.server
+    if (data.dry === true) return ctx
+    try {
+      if (tool.op === 'tx-add-service')
+        ctx.isUpdate = !!(await lcdService(data.network as Network, String(data.service_id ?? '')))
+      if (tool.op === 'tx-stake-app') {
+        const ws = await signer.run('wallet-list', {})
+        if (ws.ok) {
+          const from = String(data.from ?? '')
+          const address = from
+            ? ws.wallets.find((w) => w.name === from)?.address
+            : ws.parent?.address
+          if (address) ctx.appAddress = address
+        }
+      }
+    } catch {
+      // Best effort: the transaction is what matters, the record only describes it.
+    }
+    return ctx
   }
 
   /** Why a new registration is refused, or null: a service already on chain may be updated. */
