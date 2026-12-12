@@ -12,6 +12,7 @@ import {
   validateLinuxPath,
   toInt64,
   MAX_CUPR,
+  MAX_CUPR_TEXT,
   MAX_CARD_BYTES,
   RPC_TYPES
 } from '@core/validate'
@@ -45,7 +46,7 @@ export async function txAddService(
       'Service name must be 1 to 169 characters of letters, digits, spaces, hyphens, or underscores.'
     )
   if (!(cupr >= 1 && cupr <= MAX_CUPR))
-    fail('Compute units per relay must be between 1 and 1,048,576.')
+    fail(`Compute units per relay must be between 1 and ${MAX_CUPR_TEXT}.`)
   if (!(await readOwnerWallet())) fail('No wallet is imported.')
   const cardPath = req.card_path ?? ''
   if (cardPath !== '') {

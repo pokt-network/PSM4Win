@@ -3,6 +3,7 @@
 // buildCard, loadCreateFromFolder). The probe notes strings are load-bearing:
 // probes are classified by searching them for "identity" / "readiness".
 import { todayIsoDate } from './format'
+import { MAX_CUPR, MAX_CUPR_TEXT } from './validate'
 
 export interface CreateForm {
   id: string
@@ -173,8 +174,8 @@ export function validateCreate(form: CreateForm, items: CheckItem[]): boolean {
     items.push({ level: 'fail', text: 'Service ID is invalid.' })
   if (!/^[A-Za-z0-9 _-]{1,169}$/.test(f.name))
     items.push({ level: 'fail', text: 'Display name is invalid or empty.' })
-  if (!(f.cupr >= 1 && f.cupr <= 1048576))
-    items.push({ level: 'fail', text: 'Compute units per relay must be 1 to 1,048,576.' })
+  if (!(f.cupr >= 1 && f.cupr <= MAX_CUPR))
+    items.push({ level: 'fail', text: `Compute units per relay must be 1 to ${MAX_CUPR_TEXT}.` })
   if (!f.desc)
     items.push({
       level: 'fail',

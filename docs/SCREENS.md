@@ -347,7 +347,7 @@ where `staked` counts servers whose supplier record exists, `withOp` counts serv
 | `#crFolder` | Load an existing folder (optional) | `select`, first option "Start from scratch"; options = subfolder names of the services root (`loadServiceFolders()`) | `onchange` → `loadCreateFromFolder()` |
 | `#crId` | Service ID | text, `maxlength=42`, placeholder "example-charts" | `onkeyup/onchange` → `onCreateIdChange()`; hint `#crIdHint` |
 | `#crName` | Display name | text, `maxlength=169`, placeholder "Example Charts" | |
-| `#crCupr` | Compute units per relay | number, min 1, max 1048576, value 100 | |
+| `#crCupr` | Compute units per relay | number, min 1, max 2097152, value 100 | |
 | `#crDesc` | Description | textarea rows 4, `maxlength=2048` | hint restates the JSON envelope rule |
 | `#crRpc` | Protocol | select: `REST` (default, "REST (HTTP with JSON bodies)"), `JSON_RPC`, `WEBSOCKET`, `GRPC`, `COMET_BFT` | `onchange` → `onCreateIdChange()` |
 | `#crHint` | Backend hint | text, `maxlength=256` | auto-filled; `onkeyup` → `markManual('hint')` |
@@ -372,7 +372,7 @@ where `staked` counts servers whose supplier record exists, `withOp` counts serv
 **Auto-derivation (`onCreateIdChange`).** Validates the id with `/^[A-Za-z0-9_-]{1,42}$/`. `#crIdHint`: empty → default text; valid but not lowercase → `#8a5a00` "Allowed, but lowercase is the convention."; valid → "Folder will be services\<id>"; invalid → `#b71c1c` "Only letters, digits, hyphen, underscore; 1 to 42 characters.". When valid and the field is still automatic (`crAuto = {apis, hint, impl, idMatch}` all `true` until `markManual`): `#crApis = id + "-api"`, `#crHint = id + " HTTP server on :8080; mount at /"` for REST or `id + " " + rpc + " server on :8080"` otherwise, `#crImpl = id + " >= 1.0"`, `#crIdMatch = "^" + id + "$"`. Loading a folder sets all four flags to `false`.
 
 **Validation (`validateCreate`).** Produces checklist items into `#crChecks`; any `fail` blocks:
-- fail: id invalid; name not `/^[A-Za-z0-9 _-]{1,169}$/`; cupr not 1..1,048,576; description empty; description > 2048; hint > 256; endpoints > 512; no API name; API name not `/^[a-z0-9]+(-[a-z0-9]+)*$/` or > 128; spec/docs/opDocs URL not `^https?://\S+$`; backend > 1024; serving notes > 2048; disk/ram not >= 0; identity or readiness probe with a path but path not starting `/`, JSON path not starting `$`, or empty regex; functional probe with path but bad path/JSON path/regex, or POST body not valid JSON (sub = parser message).
+- fail: id invalid; name not `/^[A-Za-z0-9 _-]{1,169}$/`; cupr not 1..2,097,152; description empty; description > 2048; hint > 256; endpoints > 512; no API name; API name not `/^[a-z0-9]+(-[a-z0-9]+)*$/` or > 128; spec/docs/opDocs URL not `^https?://\S+$`; backend > 1024; serving notes > 2048; disk/ram not >= 0; identity or readiness probe with a path but path not starting `/`, JSON path not starting `$`, or empty regex; functional probe with path but bad path/JSON path/regex, or POST body not valid JSON (sub = parser message).
 - warn: no endpoints line; no spec URL; no backend description; identity/readiness probe with no path ("... is omitted").
 - info: no functional probe.
 
@@ -421,7 +421,7 @@ Each probe is `{ rpc_type, request: { path, method, body? }, expect: { json_path
 | `#svcFolder` | Service folder | select, first option "Choose a folder in services/" | `onchange` → `onServiceFolder()`: saves `settings.lastService`, fills `#svcId` (manifest `service_id` or folder name if empty), `#svcName`, `#svcCupr`, `#svcCard` (manifest `card` path resolved under the folder, else `card.json` if it exists), `#stkAmount` from `application_stake_pokt`, `#stkId` from `service_id`; then `onIdChange(); onCuprChange()`; footer "Loaded <folder>" (+ " (no service.json yet; save one from the form)"). Restored on init from `settings.lastService`. |
 | `#svcId` | Service ID | text, `maxlength=42` | `onkeyup` → `onIdChange()`: hint `#svcIdHint` as in Create ("Looks valid. Preflight checks the catalog." when valid lowercase). |
 | `#svcName` | Display name | text, `maxlength=169` | |
-| `#svcCupr` | Compute units per relay | number 1..1048576, value 100 | `onkeyup/onchange` → `onCuprChange()`: `#cuprHint` = `#b71c1c` "Must be a whole number from 1 to 1,048,576." / "Sets the price of one relay. Fetch the network to see the cost." / "One relay costs <u> uPOKT (<u/1e6> POKT) at today's multiplier on <net>." |
+| `#svcCupr` | Compute units per relay | number 1..2097152, value 100 | `onkeyup/onchange` → `onCuprChange()`: `#cuprHint` = `#b71c1c` "Must be a whole number from 1 to 2,097,152." / "Sets the price of one relay. Fetch the network to see the cost." / "One relay costs <u> uPOKT (<u/1e6> POKT) at today's multiplier on <net>." |
 | `#svcCard` | Service card (JSON file) | text path, in a `.filerow` with `input[type=file]#svcCardBrowse` | `onCardBrowse(input)`: if the value contains "fakepath" or the file does not exist → footer "The browser control hid the full path. Type or paste the card path instead."; else copies the path. The port should use a native open-file dialog. |
 
 **Buttons.**

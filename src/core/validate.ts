@@ -30,7 +30,11 @@ export type RpcType = (typeof RPC_TYPES)[number]
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'HEAD', 'PATCH'] as const
 export type HttpMethod = (typeof HTTP_METHODS)[number]
 
-export const MAX_CUPR = 1_048_576
+// poktroll x/shared/types/service.go ComputeUnitsPerRelayMax = 2 << 20 (since v0.1.28;
+// verified at v0.1.37). A code constant, not a governance parameter, and inclusive
+// (the chain rejects > max). Its upstream comment says 1_048_576; the value is 2,097,152.
+export const MAX_CUPR = 2_097_152
+export const MAX_CUPR_TEXT = '2,097,152'
 export const MAX_CARD_BYTES = 262_144
 
 export function requireNetwork(n: unknown): Network {

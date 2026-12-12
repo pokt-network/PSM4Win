@@ -10,6 +10,7 @@
 // paths never cross the bridge either. See docs/ARCHITECTURE.md section 8.
 import type { SignerOp } from './contract'
 import type { Network } from './networks'
+import { MAX_CUPR, MAX_CUPR_TEXT } from './validate'
 
 /** Protocol revisions this server speaks; the first is what it answers with. */
 export const MCP_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26'] as const
@@ -161,7 +162,8 @@ export const BRIDGE_TOOLS: readonly BridgeTool[] = [
         compute_units_per_relay: {
           type: 'integer',
           minimum: 1,
-          description: 'Price of one relay in compute units (1 to 1,048,576)'
+          maximum: MAX_CUPR,
+          description: `Price of one relay in compute units (1 to ${MAX_CUPR_TEXT})`
         },
         card_path: { type: 'string', description: 'Absolute path to the card.json to attach' },
         dry

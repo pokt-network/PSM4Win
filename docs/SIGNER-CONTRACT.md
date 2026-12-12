@@ -372,7 +372,7 @@ Request:
 | `network` | string | yes | `beta` or `main`. |
 | `service_id` | string | yes | `Validate-ServiceId`. |
 | `name` | string | yes | Display name, `^[A-Za-z0-9 _-]{1,169}$`. |
-| `compute_units_per_relay` | int64 | yes | 1 to 1,048,576. |
+| `compute_units_per_relay` | int64 | yes | 1 to 2,097,152 (poktroll `ComputeUnitsPerRelayMax`, `2 << 20`, inclusive; `MAX_CUPR` in `src/core/validate.ts`). |
 | `card_path` | string | no | Local path to `card.json`; must exist and be at most 262,144 bytes. `app.js` sends `""` when there is no card. |
 | `dry` | bool | no | Plan only. |
 
@@ -1030,6 +1030,6 @@ There is no self-test in the signer. `app.js` enters `selftest()` when launched 
 
 - `wallet-status` reports `imported: true, verified: false` from `wallet.json` alone when Docker is down, so the UI can show the address without the keyring.
 - `Register-Wallet` replaces an existing entry of the same name (the name check earlier makes this unreachable in practice, but it is the safe default).
-- Addresses are always validated with `^pokt1[0-9a-z]{38}$`; wallet names `^[a-z0-9][a-z0-9_-]{0,39}$`; service ids `^[A-Za-z0-9_-]{1,42}$`; service names `^[A-Za-z0-9 _-]{1,169}$`; compute units 1 to 1,048,576; card size at most 262,144 bytes; stack and deploy paths `^/[A-Za-z0-9._/-]+$`; backend URL `^http://[A-Za-z0-9._-]+:[0-9]{2,5}$`; endpoint URL `^https://[^\s]+$`; hostnames `^[A-Za-z0-9.-]+$` (the UI additionally requires a dot and a TLD for the public hostname).
+- Addresses are always validated with `^pokt1[0-9a-z]{38}$`; wallet names `^[a-z0-9][a-z0-9_-]{0,39}$`; service ids `^[A-Za-z0-9_-]{1,42}$`; service names `^[A-Za-z0-9 _-]{1,169}$`; compute units 1 to 2,097,152; card size at most 262,144 bytes; stack and deploy paths `^/[A-Za-z0-9._/-]+$`; backend URL `^http://[A-Za-z0-9._-]+:[0-9]{2,5}$`; endpoint URL `^https://[^\s]+$`; hostnames `^[A-Za-z0-9.-]+$` (the UI additionally requires a dot and a TLD for the public hostname).
 - All timestamps are UTC ISO 8601 round-trip format (`o`), e.g. `2026-09-14T10:11:12.1234567Z`.
 - The per-service manifest (`services/<id>/service.json`, written by the UI, not the signer) carries `service_id`, `name`, `compute_units_per_relay`, `card`, optional `application_stake_pokt`, and `networks.<beta|main>` with `register_tx`, `last_update_tx`, `app_stake_tx`, `app_wallet`, `app_address`, `supplier_stake_tx`, `supplier_operator`, `supplier_url`, `deploy_host`, `deploy_path`, `deployed_at`. The renderer will keep writing these.
