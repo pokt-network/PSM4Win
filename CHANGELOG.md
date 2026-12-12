@@ -2,6 +2,12 @@
 
 One line per user-visible change. Versions are tags `v<version>`; compat strings are `electron-<version>`. A release people must install now opens its section with `**Priority update.** <why>`; the app shows it as a priority update (docs/PACKAGING.md).
 
+## 0.1.37
+
+- Compute units per relay can now go up to 2,097,152, the network's real maximum. The app stopped at 1,048,576 and refused a price above it that the network accepts.
+- Fixed: a service that Claude registered, deployed or staked for you through the Claude bridge no longer shows "Not deployed from this machine". The app now records those steps in the service's folder the same way it does when you press the buttons yourself. Services already affected are corrected the next time one of those steps runs.
+- Security: the app now runs on Electron 45.7.0, with Node.js 24.23.0 (the November 2026 Node.js security fixes) and Chromium 156 with the security fixes released up to December 9, 2026.
+
 ## 0.1.36
 
 **Priority update.** Update stack pressed in the first minute after the app started could put a supplier stack back on an old RelayMiner that can no longer prove its work; this version never does that. Install it before you update a stack.
