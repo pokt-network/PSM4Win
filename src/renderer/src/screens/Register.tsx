@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useStore, S, type Manifest } from '../store'
 import { fmtPokt, fmtInt, POKT } from '@core/format'
 import { costPerRelayUpokt } from '@core/chain'
+import { MAX_CUPR, MAX_CUPR_TEXT } from '@core/validate'
 import { service as lcdService, type LcdError } from '@core/lcd'
 import { hasProvisionedStack } from '@core/stack'
 import {
@@ -92,9 +93,9 @@ export function RegisterScreen(): React.JSX.Element {
     <ErrText>Only letters, digits, hyphen, underscore; 1 to 42 characters.</ErrText>
   )
   const cuprN = parseInt(reg.cupr, 10)
-  const u = cuprN >= 1 && cuprN <= 1048576 ? costPerRelayUpokt(params, cuprN) : null
-  const cuprHint = !(cuprN >= 1 && cuprN <= 1048576) ? (
-    <ErrText>Must be a whole number from 1 to 1,048,576.</ErrText>
+  const u = cuprN >= 1 && cuprN <= MAX_CUPR ? costPerRelayUpokt(params, cuprN) : null
+  const cuprHint = !(cuprN >= 1 && cuprN <= MAX_CUPR) ? (
+    <ErrText>Must be a whole number from 1 to {MAX_CUPR_TEXT}.</ErrText>
   ) : u === null ? (
     'Sets the price of one relay. Fetch the network to see the cost.'
   ) : (
@@ -246,8 +247,8 @@ export function RegisterScreen(): React.JSX.Element {
       items.push({ level: 'fail', text: 'Service ID is invalid.' })
     if (!/^[A-Za-z0-9 _-]{1,169}$/.test(f.name))
       items.push({ level: 'fail', text: 'Display name is invalid or empty.' })
-    if (!(f.cupr >= 1 && f.cupr <= 1048576))
-      items.push({ level: 'fail', text: 'Compute units per relay must be 1 to 1,048,576.' })
+    if (!(f.cupr >= 1 && f.cupr <= MAX_CUPR))
+      items.push({ level: 'fail', text: `Compute units per relay must be 1 to ${MAX_CUPR_TEXT}.` })
     if (items.some((i) => i.level === 'fail')) return setChecks(items)
 
     await refreshNetwork()
@@ -546,7 +547,7 @@ export function RegisterScreen(): React.JSX.Element {
             <input
               type="number"
               min={1}
-              max={1048576}
+              max={MAX_CUPR}
               value={reg.cupr}
               onChange={(e) => set({ cupr: e.target.value })}
             />

@@ -12,6 +12,7 @@ import {
   type CheckItem
 } from '@core/card-form'
 import { fmtInt } from '@core/format'
+import { MAX_CUPR } from '@core/validate'
 import {
   Checks,
   PlanBlock,
@@ -263,7 +264,7 @@ export function CreateScreen(): React.JSX.Element {
             <input
               type="number"
               min={1}
-              max={1048576}
+              max={MAX_CUPR}
               value={cr.cupr}
               onChange={(e) => set('cupr', e.target.value)}
             />

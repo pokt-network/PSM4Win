@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { buildCard, formFromCard, GATEWAY_SENTENCE_RE, EMPTY_CREATE_FORM } from '@core/card-form'
+import {
+  buildCard,
+  formFromCard,
+  GATEWAY_SENTENCE_RE,
+  EMPTY_CREATE_FORM,
+  validateCreate,
+  type CheckItem
+} from '@core/card-form'
+import { MAX_CUPR, MAX_CUPR_TEXT } from '@core/validate'
 
 const strip = (s: string): string => s.replace(GATEWAY_SENTENCE_RE, '')
 
@@ -66,5 +74,25 @@ describe('gateway sentence in serving.notes', () => {
       'SAGE operators: type generic (its name for passthrough), rpc_types ["rest"].'
     )
     expect(formFromCard('x', card, {}).servingNotes).toBe('')
+  })
+})
+
+describe('compute units per relay bound', () => {
+  // poktroll ComputeUnitsPerRelayMax = 2 << 20, inclusive (x/shared/types/service.go, v0.1.37)
+  const cuprFail = (cupr: string): boolean => {
+    const items: CheckItem[] = []
+    validateCreate({ ...EMPTY_CREATE_FORM, cupr }, items)
+    return items.some((i) => i.level === 'fail' && i.text.startsWith('Compute units per relay'))
+  }
+  it('matches the chain maximum', () => {
+    expect(MAX_CUPR).toBe(2 << 20)
+    expect(MAX_CUPR_TEXT).toBe(MAX_CUPR.toLocaleString('en-US'))
+  })
+  it('accepts 1, 1,500,000 and the maximum; refuses 0 and maximum + 1', () => {
+    expect(cuprFail('1')).toBe(false)
+    expect(cuprFail('1500000')).toBe(false)
+    expect(cuprFail(String(MAX_CUPR))).toBe(false)
+    expect(cuprFail('0')).toBe(true)
+    expect(cuprFail(String(MAX_CUPR + 1))).toBe(true)
   })
 })
