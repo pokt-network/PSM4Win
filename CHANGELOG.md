@@ -2,6 +2,10 @@
 
 One line per user-visible change. Versions are tags `v<version>`; compat strings are `electron-<version>`. A release people must install now opens its section with `**Priority update.** <why>`; the app shows it as a priority update (docs/PACKAGING.md).
 
+## 0.1.38
+
+- Security: the tools that build the app are updated to tar 8.1.8 and cross-spawn 7.1.2, which fix the December 2026 tar advisories (unpacking archives could write outside the target folder) and a Windows command-injection issue. Neither ships inside the app; nothing changes in how it works.
+
 ## 0.1.37
 
 - Compute units per relay can now go up to 2,097,152, the network's real maximum. The app stopped at 1,048,576 and refused a price above it that the network accepts.
