@@ -1,12 +1,12 @@
 {
-  "version": "0.1.37",
+  "version": "0.1.38",
   "description": "Register, stake, supply, deploy, and test services on Pocket Network.",
   "homepage": "https://github.com/pokt-network/PSM4Win",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/pokt-network/PSM4Win/releases/download/v0.1.37/PocketServiceManager-0.1.37-win-x64.zip",
-      "hash": "sha256:a3a5c6404797a9f7b5dca3eb68c1993ddcf33bf3fb967f517a0fc92acb0eb86c"
+      "url": "https://github.com/pokt-network/PSM4Win/releases/download/v0.1.38/PocketServiceManager-0.1.38-win-x64.zip",
+      "hash": "sha256:b7649c9fdacce4fb15078464fcc082e5a987a3a09a07f131316d6699421e67ac"
     }
   },
   "shortcuts": [
